@@ -1,0 +1,7 @@
+query AllBooks {
+  books { id title author { name } }
+}
+
+query OneBook {
+  book(id: "1") { title author { name books { title } } }
+}
