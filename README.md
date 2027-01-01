@@ -9,7 +9,7 @@ Learn GraphQL by reading short notes and running real queries.
 > This is a free project on free hosting. The live server sleeps when idle, so the first request may take a minute or so. Please give it a little time.
 
 ## Try it
-- **Live playground:** _coming soon_
+- **Live playground:** [_Click Here_](https://graphql-playground-1592.onrender.com/graphiql?path=/graphql)
 - **Run locally:** _coming soon_
 
 ## What is GraphQL?
