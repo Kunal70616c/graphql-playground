@@ -182,14 +182,16 @@ Authentication checks who you are, usually from a token in the HTTP headers. Aut
 ### Security limits
 Because clients choose the shape of a request, one query can be very expensive. Servers protect themselves with depth limits, complexity limits, page size caps, timeouts and rate limiting.
 
-## Planned structure
+## Project structure
 ```
 .
-├── README.md
-├── docs/          # one file per topic
-│   └── images/    # query graphics
-├── examples/      # sample queries (.graphql)
-└── src/           # Spring Boot server (Java)
+├── docs/images/     # illustrations
+├── examples/        # sample queries
+├── graphql-app/     # Spring Boot server (Java 21)
+├── test-scripts/    # smoke tests
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
 ```
 
 ## Contributing
