@@ -52,41 +52,135 @@ The response has the same shape as the query:
 | HTTP caching | Straightforward | Needs more setup |
 
 ## Topics
-- [ ] Schema and types
-- [ ] Queries
-- [ ] Arguments, aliases and fragments
-- [ ] Variables and directives
-- [ ] Mutations
-- [ ] Resolvers
-- [ ] Errors
-- [ ] Pagination
-- [ ] The N+1 problem and DataLoader
-- [ ] Subscriptions
-- [ ] Authentication and authorization
-- [ ] Security: depth and complexity limits, rate limiting
-
-## Visual guide
 
 ### Schema and types
 ![Book and Author schema](docs/images/schema.png)
 
+The schema is the contract between client and server. It defines object types, their fields and the allowed operations. Built-in scalars are `Int`, `Float`, `String`, `Boolean` and `ID`. A `!` means the value can't be null.
+
+```graphql
+type Book {
+  id: ID!
+  title: String!
+  author: Author!
+}
+
+type Author {
+  id: ID!
+  name: String!
+  books: [Book!]!
+}
+```
+
 ### Queries
 ![Response mirrors the query](docs/images/query-shape.png)
+
+A query reads data. You list the fields you want, including nested ones, and the response follows the same shape.
+
+```graphql
+query {
+  book(id: "1") {
+    title
+    author { name }
+  }
+}
+```
+
+### Arguments, aliases and fragments
+Arguments filter or select data. Aliases rename results, so you can ask for the same field twice. Fragments let you reuse a set of fields.
+
+```graphql
+query {
+  first: book(id: "1") { ...bookInfo }
+  second: book(id: "2") { ...bookInfo }
+}
+
+fragment bookInfo on Book {
+  id
+  title
+}
+```
+
+### Variables and directives
+Variables keep values out of the query text and are sent separately as JSON, such as `{ "id": "1", "withAuthor": true }`. The `@include` and `@skip` directives add or drop fields based on a condition.
+
+```graphql
+query GetBook($id: ID!, $withAuthor: Boolean!) {
+  book(id: $id) {
+    title
+    author @include(if: $withAuthor) { name }
+  }
+}
+```
 
 ### Mutations
 ![Mutation flow](docs/images/mutation.png)
 
+A mutation changes data: create, update or delete. Like a query, it lets you choose which fields come back.
+
+```graphql
+mutation {
+  addBook(title: "Emma", authorId: "1") {
+    id
+    title
+  }
+}
+```
+
 ### Resolvers
 ![Resolver tree](docs/images/resolvers.png)
 
-### The N+1 problem
-![N+1 problem and DataLoader](docs/images/n-plus-one.png)
+A resolver is the function that provides a field's value. The server walks the query field by field, calling resolvers as it goes. In Spring for GraphQL, these are controller methods marked with annotations such as `@QueryMapping` and `@SchemaMapping`.
+
+### Errors
+A response can carry `data` and `errors` together, so one failing field doesn't have to fail the whole request. Check for `errors` even when the HTTP status is 200.
+
+```json
+{
+  "data": { "book": null },
+  "errors": [
+    { "message": "Book not found", "path": ["book"] }
+  ]
+}
+```
 
 ### Pagination
 ![Cursor pagination](docs/images/pagination.png)
 
+Large lists are returned in pages. With cursor pagination, each item has a cursor, and you ask for the items after it. This `first`/`after` pattern is a widely used convention.
+
+```graphql
+query {
+  books(first: 3, after: "c3") {
+    edges { node { title } }
+    pageInfo { endCursor hasNextPage }
+  }
+}
+```
+
+### The N+1 problem and DataLoader
+![N+1 problem and DataLoader](docs/images/n-plus-one.png)
+
+Fetching a list and then looking up each item's author separately costs one query plus one per item. A DataLoader collects those lookups and fetches them in one batch. Spring for GraphQL offers this through `@BatchMapping`.
+
 ### Subscriptions
 ![Subscription timeline](docs/images/subscription.png)
+
+A subscription keeps a connection open, often over WebSocket, so the server can push updates as events happen.
+
+```graphql
+subscription {
+  bookAdded {
+    title
+  }
+}
+```
+
+### Authentication and authorization
+Authentication checks who you are, usually from a token in the HTTP headers. Authorization checks what you may do, and should be enforced in the service layer or on individual resolvers.
+
+### Security limits
+Because clients choose the shape of a request, one query can be very expensive. Servers protect themselves with depth limits, complexity limits, page size caps, timeouts and rate limiting.
 
 ## Planned structure
 ```
