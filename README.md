@@ -1,5 +1,7 @@
 # GraphQL Playground
 
+![GraphQL Playground](docs/images/hero.png)
+
 Learn GraphQL by reading short notes and running real queries.
 
 > **Status:** notes in progress. The Java server and live endpoint are coming next.
@@ -37,7 +39,11 @@ The response has the same shape as the query:
 }
 ```
 
+![How a query gets resolved](docs/images/query-flow.png)
+
 ## GraphQL vs REST
+![REST vs GraphQL](docs/images/rest-vs-graphql.png)
+
 | | REST | GraphQL |
 |---|---|---|
 | Endpoints | Usually one per resource | Usually one |
@@ -59,9 +65,28 @@ The response has the same shape as the query:
 - [ ] Authentication and authorization
 - [ ] Security: depth and complexity limits, rate limiting
 
-<!-- Add your graphics like this:
-![How a GraphQL query works](docs/images/query-flow.png)
--->
+## Visual guide
+
+### Schema and types
+![Book and Author schema](docs/images/schema.png)
+
+### Queries
+![Response mirrors the query](docs/images/query-shape.png)
+
+### Mutations
+![Mutation flow](docs/images/mutation.png)
+
+### Resolvers
+![Resolver tree](docs/images/resolvers.png)
+
+### The N+1 problem
+![N+1 problem and DataLoader](docs/images/n-plus-one.png)
+
+### Pagination
+![Cursor pagination](docs/images/pagination.png)
+
+### Subscriptions
+![Subscription timeline](docs/images/subscription.png)
 
 ## Planned structure
 ```
